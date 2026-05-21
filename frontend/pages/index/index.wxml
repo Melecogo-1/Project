@@ -1,0 +1,39 @@
+<view class="container">
+  <view class="title">毕业设计进度管理</view>
+
+  <view class="stage-item" wx:for="{{stageList}}" wx:key="id" wx:for-item="item">
+    <view class="stage-header" bindtap="toggleStageExpand" data-id="{{item.id}}">
+      <text class="stage-name">{{item.name}}</text>
+      <text class="arrow">{{item.expanded ? '▼' : '▶'}}</text>
+    </view>
+
+    <view wx:if="{{item.expanded}}" class="stage-body">
+      <view class="stage-desc">{{item.description}}</view>
+
+      <view class="task-list">
+        <view class="task-item {{task.completed ? 'done' : ''}}" 
+              wx:for="{{item.tasks}}" wx:key="id" wx:for-item="task"
+              bindtap="toggleTask" data-task-id="{{task.id}}">
+          <text>{{task.name}}</text>
+          <text>{{task.completed ? '✅ 已完成' : '⏳ 未完成'}}</text>
+        </view>
+      </view>
+
+      <view class="score-card" wx:if="{{item.score}}">
+        <text>AI 评分：{{item.score}} 分</text>
+        <text>评语：{{item.arrangeMessage}}</text>
+      </view>
+
+      <view class="attachment-list" wx:if="{{item.attachments && item.attachments.length > 0}}">
+        <text class="attachment-title">已上传文件：</text>
+        <view class="attachment-item" wx:for="{{item.attachments}}" wx:key="id">
+          📎 {{item.fileName}}
+        </view>
+      </view>
+
+      <button bindtap="uploadFile" data-stage-id="{{item.id}}" class="upload-btn">
+        📎 上传文件并AI批阅
+      </button>
+    </view>
+  </view>
+</view>

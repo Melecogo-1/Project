@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.graduationclean.mapper.StageMapper">
+
+    <resultMap id="ReturnStageMap" type="com.example.graduationclean.dto.ReturnStage">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="description" property="description"/>
+        <result column="score" property="score"/>
+        <result column="arrange_message" property="arrangeMessage"/>
+
+        <collection property="tasks" ofType="com.example.graduationclean.entity.Task">
+            <id column="task_id" property="id"/>
+            <result column="task_name" property="name"/>
+            <result column="completed" property="completed"/>
+        </collection>
+
+        <collection property="attachments" ofType="com.example.graduationclean.entity.Attachment">
+            <id column="att_id" property="id"/>
+            <result column="file_name" property="fileName"/>
+            <result column="file_url" property="fileUrl"/>
+        </collection>
+    </resultMap>
+
+    <select id="selectStageAll" resultMap="ReturnStageMap">
+        SELECT
+            s.id, s.name, s.description,
+            t.id AS task_id, t.name AS task_name, ut.completed,
+            a.id AS att_id, a.file_name, a.file_url,
+            us.score, us.arrange_message
+        FROM stage s
+                 LEFT JOIN task t ON s.id = t.stage_id
+                 LEFT JOIN user_task ut ON t.id = ut.task_id AND ut.user_id = #{userId}
+                 LEFT JOIN attachment a ON s.id = a.stage_id AND a.user_id = #{userId}
+                 LEFT JOIN user_stage us ON s.id = us.stage_id AND us.user_id = #{userId}
+        WHERE s.id IS NOT NULL
+    </select>
+</mapper>
